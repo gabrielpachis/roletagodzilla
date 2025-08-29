@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roleta Premium - Godzilla Bet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background-color: #1a020c;
+            --primary-color: #ff0d5a;
+            --secondary-color: #ffc107;
+            --text-color: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Fundo animado */
+        #particle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            opacity: 0;
+            animation: rise 10s infinite ease-in;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        /* Container principal */
+        .container {
+            text-align: center;
+            z-index: 1;
+            padding: 20px;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-color);
+            text-shadow: 0 0 10px var(--primary-color), 0 0 20px var(--primary-color), 0 0 40px var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        /* Roleta */
+        .roulette-wrapper {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            margin: 0 auto;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            transition: transform 5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        /* Ponteiro */
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-top: 40px solid var(--secondary-color);
+            filter: drop-shadow(0 4px 5px var(--shadow-color));
+            z-index: 10;
+        }
+        .pointer::before {
+            content: '';
+            position: absolute;
+            top: -45px;
+            left: -10px;
+            width: 20px;
+            height: 20px;
+            background: var(--text-color);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--shadow-color);
+        }
+
+        /* Botão */
+        #spinButton {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--background-color);
+            background: linear-gradient(45deg, var(--secondary-color), #ffde7a);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        #spinButton:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+            animation: none;
+        }
+
+        #spinButton:not(:disabled):hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.6);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Modal de prêmio */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 100;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2c0b1e, #1a020c);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 30px var(--primary-color);
+            position: relative;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .modal-content h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .prize-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--secondary-color);
+        }
+
+        .print-instruction {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .print-instruction strong {
+            color: var(--secondary-color);
+            text-transform: uppercase;
+        }
+
+        #claimButton {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(45deg, #00b894, #55e6c1);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        
+        #claimButton:hover {
+             box-shadow: 0 5px 15px rgba(0, 184, 148, 0.5);
+             transform: translateY(-2px);
+        }
+
+        /* Animação de moedas */
+        .coin-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .coin {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: var(--secondary-color);
+            border-radius: 50%;
+            opacity: 0;
+            animation: fall 3s linear forwards;
+        }
+        
+        .coin::before {
+             content: '$';
+             position: absolute;
+             top: 50%;
+             left: 50%;
+             transform: translate(-50%, -50%);
+             color: #a17400;
+             font-weight: bold;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotateZ(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotateZ(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="particle-container"></div>
+    <div class="container">
+        <h1 class="main-title">Godzilla Bet</h1>
+        <div class="roulette-wrapper">
+            <div class="pointer"></div>
+            <!-- LEDs -->
+            <canvas id="ledCanvas" width="350" height="350" style="position: absolute; top:0; left:0; z-index: 2;"></canvas>
+            <canvas id="rouletteCanvas" width="350" height="350" style="z-index: 1;"></canvas>
+        </div>
+        <button id="spinButton">Girar</button>
+    </div>
+
+    <div id="prizeModal" class="modal">
+        <div class="modal-content">
+            <div class="coin-container"></div>
+            <h2>Parabéns!</h2>
+            <p>Você ganhou:</p>
+            <div id="prizeResult" class="prize-display">R$ 2</div>
+            <div class="print-instruction">
+                <strong>IMPORTANTE!</strong>
+                <p>Tire um PRINT desta tela para comprovar seu prêmio!</p>
+            </div>
+            <button id="claimButton">Reivindicar Prêmio</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONFIGURAÇÃO ---
+            const WHATSAPP_NUMBER = '558791713398';
+            
+            // Prêmios visuais na roleta
+            const prizes = [
+                { text: 'R$ 50', type: 'fake' },
+                { text: 'R$ 3', type: 'real' },
+                { text: 'RODADA EXTRA', type: 'fake' },
+                { text: 'R$ 50', type: 'fake' },
+                { text: 'R$ 1', type: 'real' },
+                { text: 'BÔNUS VIP', type: 'fake' },
+                { text: 'R$ 50', type: 'fake' },
+                { text: 'R$ 2', type: 'real' },
+                { text: 'JACKPOT', type: 'fake' },
+                { text: 'R$ 50', type: 'fake' },
+            ];
+
+            // Prêmios que o usuário pode realmente ganhar
+            const realPrizes = prizes.filter(p => p.type === 'real');
+
+            // Paleta de cores premium
+            const colors = [
+                ['#FF0D5A', '#D9004C'], ['#FFC107', '#D9A400'],
+                ['#8E2DE2', '#4A00E0'], ['#11998E', '#38EF7D'],
+                ['#F2994A', '#F2C94C'], ['#00C9FF', '#92FE9D'],
+                ['#FC466B', '#3F5EFB'], ['#FF0D5A', '#D9004C'],
+                ['#FFC107', '#D9A400'], ['#8E2DE2', '#4A00E0']
+            ];
+
+            const canvas = document.getElementById('rouletteCanvas');
+            const ledCanvas = document.getElementById('ledCanvas');
+            const ctx = canvas.getContext('2d');
+            const ledCtx = ledCanvas.getContext('2d');
+            const spinButton = document.getElementById('spinButton');
+            const prizeModal = document.getElementById('prizeModal');
+            const prizeResult = document.getElementById('prizeResult');
+            const claimButton = document.getElementById('claimButton');
+
+            const segmentCount = prizes.length;
+            const segmentDegrees = 360 / segmentCount;
+            const radius = canvas.width / 2;
+            let currentRotation = 0;
+            let spinAngleStart = 0;
+            let spinTime = 0;
+            let spinTimeTotal = 0;
+            let finalPrize = null;
+
+            // --- Áudio ---
+            let audioCtx = null;
+            function initAudio() {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            function playClickSound() {
+                if (!audioCtx) return;
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.type = 'triangle';
+                oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            }
+
+             function playWinSound() {
+                if (!audioCtx) return;
+                const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+                notes.forEach((freq, i) => {
+                    const oscillator = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.15);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime + i * 0.15);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.15 + 0.1);
+                    oscillator.start(audioCtx.currentTime + i * 0.15);
+                    oscillator.stop(audioCtx.currentTime + i * 0.15 + 0.1);
+                });
+            }
+
+            // --- Desenho ---
+            function drawRoulette() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.save();
+                ctx.translate(radius, radius);
+                ctx.rotate(currentRotation * Math.PI / 180);
+
+                for (let i = 0; i < segmentCount; i++) {
+                    const angle = i * segmentDegrees;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, radius - 5, (angle * Math.PI / 180), ((angle + segmentDegrees) * Math.PI / 180));
+                    ctx.closePath();
+
+                    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+                    gradient.addColorStop(0, colors[i][0]);
+                    gradient.addColorStop(1, colors[i][1]);
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                    
+                    ctx.save();
+                    ctx.rotate(((angle + segmentDegrees / 2) * Math.PI / 180));
+                    ctx.textAlign = "center";
+                    ctx.fillStyle = "#fff";
+                    ctx.font = 'bold 14px Poppins';
+                    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                    ctx.shadowBlur = 4;
+                    ctx.fillText(prizes[i].text, radius - 50, 10);
+                    ctx.restore();
+                }
+
+                // Centro da roleta
+                ctx.beginPath();
+                ctx.arc(0, 0, 30, 0, 2 * Math.PI);
+                ctx.fillStyle = "#333";
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(0, 0, 25, 0, 2 * Math.PI);
+                ctx.fillStyle = "#444";
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // --- Animação ---
+            let ledState = 0;
+            function animate() {
+                // Animação da roleta
+                if (spinTime < spinTimeTotal) {
+                    spinTime += 16;
+                    const spinEase = 1 - Math.pow(1 - (spinTime / spinTimeTotal), 4);
+                    currentRotation = spinAngleStart * spinEase;
+
+                    // Tocar som de clique
+                    const rotationInDegrees = (currentRotation % 360 + 360) % 360;
+                    const currentSegment = Math.floor(rotationInDegrees / segmentDegrees);
+                    if (currentSegment !== (Math.floor(((currentRotation-segmentDegrees) % 360 + 360) % 360 / segmentDegrees))) {
+                         playClickSound();
+                    }
+
+                    if (spinTime >= spinTimeTotal) {
+                        currentRotation = spinAngleStart;
+                        showPrize();
+                    }
+                }
+                drawRoulette();
+                
+                // Animação dos LEDs
+                ledCtx.clearRect(0,0,ledCanvas.width, ledCanvas.height);
+                ledState += 0.1;
+                for(let i=0; i < 20; i++){
+                    const angle = (i/20) * 2 * Math.PI;
+                    const x = radius + Math.cos(angle) * (radius - 15);
+                    const y = radius + Math.sin(angle) * (radius - 15);
+                    const brightness = Math.sin(angle*10 + ledState) * 0.5 + 0.5;
+
+                    ledCtx.beginPath();
+                    ledCtx.arc(x, y, 4, 0, 2 * Math.PI);
+                    ledCtx.fillStyle = `rgba(255, 193, 7, ${brightness})`;
+                    ledCtx.fill();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            function spin() {
+                initAudio();
+                if (localStorage.getItem('godzillaBetSpun')) {
+                    alert('Você já girou a roleta!');
+                    return;
+                }
+                
+                spinButton.disabled = true;
+                localStorage.setItem('godzillaBetSpun', 'true');
+
+                // Escolhe um prêmio real
+                finalPrize = realPrizes[Math.floor(Math.random() * realPrizes.length)];
+                
+                // Encontra o primeiro índice do prêmio sorteado na roleta visual
+                let targetIndex = prizes.findIndex(p => p.text === finalPrize.text);
+                
+                // Dá uma variada no local onde para dentro do segmento
+                const randomOffset = (Math.random() - 0.5) * (segmentDegrees * 0.8);
+                const targetDegree = (targetIndex * segmentDegrees) + (segmentDegrees / 2) + randomOffset;
+                
+                const fullRotations = 8 * 360;
+                // Alinha o prêmio com o ponteiro superior (posição de 270 graus no círculo trigonométrico)
+                const finalAngle = fullRotations + (270 - targetDegree);
+
+                spinAngleStart = finalAngle;
+                spinTime = 0;
+                spinTimeTotal = Math.random() * 2000 + 6000;
+            }
+
+            function showPrize() {
+                playWinSound();
+                prizeResult.textContent = finalPrize.text;
+                prizeModal.classList.add('show');
+                startCoinFall();
+            }
+            
+            function startCoinFall() {
+                const container = document.querySelector('.coin-container');
+                container.innerHTML = '';
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => {
+                        const coin = document.createElement('div');
+                        coin.classList.add('coin');
+                        coin.style.left = `${Math.random() * 100}%`;
+                        coin.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                        container.appendChild(coin);
+                    }, Math.random() * 2000);
+                }
+            }
+            
+            function createParticles() {
+                const container = document.getElementById('particle-container');
+                for (let i = 0; i < 20; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    particle.style.left = `${Math.random() * 100}vw`;
+                    particle.style.width = `${Math.random() * 5 + 2}px`;
+                    particle.style.height = particle.style.width;
+                    particle.style.animationDelay = `${Math.random() * 10}s`;
+                    particle.style.animationDuration = `${Math.random() * 10 + 5}s`;
+                    container.appendChild(particle);
+                }
+            }
+
+
+            // --- Inicialização ---
+            spinButton.addEventListener('click', spin);
+            claimButton.addEventListener('click', () => {
+                const message = `Ganhei um prêmio na Godzilla Bet: ${finalPrize.text}!`;
+                const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+            });
+            
+            if (localStorage.getItem('godzillaBetSpun')) {
+                spinButton.disabled = true;
+                spinButton.textContent = "Já Girou";
+                 spinButton.style.animation = 'none';
+            }
+
+            createParticles();
+            animate();
+        });
+    </script>
+</body>
+</html>
+
